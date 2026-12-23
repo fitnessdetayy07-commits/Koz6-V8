@@ -1,0 +1,42 @@
+[gd_scene load_steps=5 format=3]
+[ext_resource type="Script" path="res://scripts/player.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/player_hands.gd" id="2"]
+[sub_resource type="CapsuleShape3D" id="body"]
+resource_local_to_scene = true
+radius = 0.35
+height = 1.85
+[sub_resource type="SphereShape3D" id="probe"]
+radius = 0.35
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 57
+floor_snap_length = 0.3
+script = ExtResource("1")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0,0.925,0)
+shape = SubResource("body")
+[node name="Visuals" type="Node3D" parent="."]
+[node name="CeilingCheck" type="ShapeCast3D" parent="."]
+position = Vector3(0,0.8,0)
+target_position = Vector3(0,0.7,0)
+collision_mask = 57
+shape = SubResource("probe")
+[node name="Footsteps" type="AudioStreamPlayer3D" parent="."]
+[node name="Head" type="Node3D" parent="."]
+position = Vector3(0,1.65,0)
+[node name="CameraPivot" type="Node3D" parent="Head"]
+[node name="Camera3D" type="Camera3D" parent="Head/CameraPivot"]
+near = 0.03
+far = 250.0
+fov = 80.0
+[node name="InteractionRay" type="RayCast3D" parent="Head/CameraPivot/Camera3D"]
+enabled = true
+collision_mask = 255
+collide_with_areas = true
+target_position = Vector3(0,0,-3.5)
+[node name="HandPivot" type="Node3D" parent="Head/CameraPivot/Camera3D"]
+script = ExtResource("2")
+[node name="LeftHand" type="Node3D" parent="Head/CameraPivot/Camera3D/HandPivot"]
+[node name="RightHand" type="Node3D" parent="Head/CameraPivot/Camera3D/HandPivot"]
+[node name="ToolHolder" type="Node3D" parent="Head/CameraPivot/Camera3D/HandPivot"]
+position = Vector3(0.26,-0.21,-0.48)

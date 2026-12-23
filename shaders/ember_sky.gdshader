@@ -1,0 +1,92 @@
+shader_type sky;
+uniform vec3 sun_dir=vec3(0.35,0.3,-0.88);
+uniform float lit=1.0;
+uniform float warm=1.0;
+uniform float gold=0.0;
+uniform float storm=0.0;
+uniform float flash=0.;
+uniform float strike_angle=0.;
+uniform float lunar_angle=3.14159;
+uniform vec2 prevailing=vec2(1.,0.);
+uniform float cloud_clock=0.;
+uniform float blood_moon=0.0;
+uniform vec2 wind_vec=vec2(1.0,0.0);
+uniform float gust_amp=0.0;
+
+uniform sampler2D cloud_map : filter_linear_mipmap, repeat_enable;
+float cloud(vec2 p){
+	return .64*texture(cloud_map,p).r+.25*texture(cloud_map,p*2.41+.16).r+.11*texture(cloud_map,p*6.23).r;
+}
+void sky(){
+	vec3 v=normalize(EYEDIR);
+	float y=max(0.0,v.y);
+	float cost=max(0.0,dot(v,sun_dir));
+	vec3 zenith=mix(vec3(.048,.196,.408),vec3(.076,.143,.255),warm);
+	vec3 horizon=mix(vec3(.76,1.03,1.18),vec3(1.26,.57,.235),gold*(.4+.6*cost));
+	vec3 color=mix(horizon,zenith,pow(y,.48));
+	float belt=exp(-abs(y-.105)*10.)*gold;
+	color+=vec3(.35,.084,.039)*belt*(1.-cost);
+	color+=vec3(.75,.205,.041)*gold*pow(cost,7.);
+	color+=vec3(1.,.57,.255)*(.25*pow(cost,6.)+.69*pow(cost,57.)+1.65*pow(cost,500.));
+	color+=vec3(8.,6.8,4.6)*smoothstep(.9995,.99986,cost);
+	color=mix(color,vec3(.37,.42,.52)*(1.2-y*.6),storm*.91);
+	vec3 night=mix(vec3(.024,.046,.077),vec3(.002,.006,.016),sqrt(y));
+	float moon=max(0., dot(-sun_dir,v));
+	vec2 lunar_uv=(v+sun_dir).xy*5.0+vec2(v.z+sun_dir.z)*3.;
+	float maria=smoothstep(.3,.68,cloud(lunar_uv));
+	float disc=1.-smoothstep(.030,.033,length(v+sun_dir));
+	vec3 east=normalize(cross(vec3(0.,1.,0.),sun_dir));
+	float u=dot(v,east)/.032;
+	float depth=sqrt(max(0.,1.-dot(v+sun_dir,v+sun_dir)/.001024));
+	float lit_area=smoothstep(-.045,.045,u*sin(lunar_angle)-depth*cos(lunar_angle));
+	night+=vec3(.52,.68,.93)*(.08*(1.-cos(lunar_angle))*pow(moon,62.)+disc*lit_area*(1.4+.86*maria));
+	vec3 crimson=mix(vec3(.39,.033,.022),vec3(.038,.004,.022),sqrt(y));
+	crimson+=vec3(1.,.12,.036)*(.56*pow(moon,44.)+disc*(1.7+.82*maria));
+	float lunar=blood_moon*smoothstep(0.0,.16,-sun_dir.y);
+	night=mix(night,crimson,lunar);
+	vec2 dome=v.xz/(1.+y)*178.;
+	vec2 cell=floor(dome);
+	float seed=fract(sin(dot(cell,vec2(41.71,89.17)))*4391.17);
+	vec2 center=.24+.52*fract(seed*vec2(19.17,73.24));
+	float star=1.-smoothstep(.012,.19,length(fract(dome)-center));
+	float sparkle=.84+.16*sin(TIME*1.4+seed*91.);
+	night+=mix(vec3(.6,.79,1.),vec3(1.,.86,.68),fract(seed*36.))*star*step(.963,seed)*sparkle*smoothstep(.07,.32,y)*(1.-storm)*(1.-disc);
+	float rim=1.0-smoothstep(.0,.23,abs(v.y));
+	float twilight=1.0-smoothstep(.0,.26,abs(sun_dir.y));
+	float drift=.5+.5*sin(8.0*dot(v.xz,wind_vec)+y*18.0);
+	float ember=rim*(.82+.18*drift*gust_amp)*(1.0-.7*storm);
+	vec3 glow=mix(vec3(1.0,.32,.075),vec3(.95,.055,.018),lunar);
+	vec3 sky_color=mix(night,color,smoothstep(0.0,1.0,lit));
+	sky_color+=glow*ember*(.19*twilight*(.35+.65*cost)+.10*lunar);
+	vec2 uv=v.xz*.075/(y+.115)-prevailing*.49*cloud_clock*.00084-wind_vec*.012;
+	float vapor=cloud(uv);
+	float edge=smoothstep(.38-.19*storm,.66-.14*storm,vapor);
+	float cover=edge*smoothstep(.012,.16,y)*(1.-.42*disc*(1.-storm));
+	float facing=cloud(uv+sun_dir.xz*.017);
+	float shadow=smoothstep(.38,.75,facing);
+	float silver=clamp(4.8*(vapor-facing),0.,1.)*(1.-.85*storm);
+	float veil=smoothstep(.51,.75,texture(cloud_map,uv*vec2(1.3,5.)+vec2(.16,cloud_clock*.0006)).r);
+	sky_color+=vec3(.24,.19,.16)*veil*lit*smoothstep(.04,.52,y)*(1.-storm);
+	vec3 bright=mix(vec3(1.05,1.14,1.25),vec3(1.38,.77,.40),gold);
+	vec3 dark=mix(vec3(.27,.34,.4),vec3(.42,.268,.219),gold);
+	vec3 clouds=mix(bright,dark,shadow);
+	clouds+=bright*pow(cost,12.)*(1.-edge)*1.16;
+	clouds*=.76+.30*smoothstep(.0,.95,1.-vapor);
+	clouds+=vec3(1.25,.41,.105)*gold*silver*pow(cost,3.);
+	clouds=mix(clouds,vec3(.21,.25,.32)*(1.3-shadow*.76),storm);
+	clouds+=mix(vec3(.45,.5,.61),vec3(1.,.48,.16),warm)*silver*(.15+pow(cost,6.));
+	vec3 midnight=mix(vec3(.006,.013,.025),vec3(.07,.012,.02),lunar);
+	clouds=mix(midnight+night*.13+vec3(.048,.067,.103)*silver*(.055+pow(moon,8.))*(1.-cos(lunar_angle)),clouds,lit);
+	sky_color=mix(sky_color,clouds,cover*(.84+.15*storm));
+	if(flash>.13 && y<.68 && storm>.1){
+		vec2 axis=vec2(sin(strike_angle),cos(strike_angle));
+		float x=dot(v.xz,vec2(axis.y,-axis.x));
+		float zig=.053*sin(y*29.+strike_angle)+.013*sin(y*113.)+.005*sin(y*378.);
+		float dist=abs(x-zig);
+		float spur=abs(x+(.26-y)*.46-zig*.86)*1.7;
+		if(y<.26 && y>.104){dist=min(dist,spur);}
+		float arc=exp(-dist*440.)+.11*exp(-dist*42.);
+		sky_color+=vec3(2.9,3.3,4.)*arc*flash*smoothstep(.03,.14,y)*(1.-smoothstep(.36,.6,y))*step(.5,dot(v.xz,axis));
+	}
+	COLOR=(sky_color+vec3(.72,.81,1.)*flash*(.34+cover))*smoothstep(-.5,-.015,v.y);
+}

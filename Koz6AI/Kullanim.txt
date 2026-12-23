@@ -1,0 +1,36 @@
+KÖZ V8  /  Taklitçi
+====================
+
+ZIP içindeki klasörleri project.godot ile aynı dizine kopyala. Aynı dosyalarda kendi düzenlemelerin varsa önce yedekle. Paket önceki 24 sahnelik Taklitçi güncellemesini içerir.
+
+Hızlı deneme
+------------
+Test kampı kur veya mevcut test kaydını aç. Kampı kuran oyuncu F10 ile sahneyi çağırır. İlk sahnedeyken F1 ile konuşabilir, Esc ile geri dönebilirsin. F10 panelinde sola basarak sırasıyla 27, 26 ve 25. sahnelere geçebilirsin.
+
+27   Özel konuşma
+F1 ile aç. "Ateşten korkuyor musun?" yaz, sonra "Neden?" diye sor. Yerel dil modeli kurulmamışsa kısa, kurallı diyaloglar çalışır. F1 açıkken hareket durur, dünya devam eder. Normal oyunda görünür Taklitçiye en fazla 23 m uzaklıktan ulaşabilirsin. Pencereyi kapatmak, bayılmak veya menzilden çıkmak konuşmayı ve yerel ses örneğini temizler.
+
+26   Hafıza
+Aynı yol üzerinde geri dönerek birkaç alan değiştir. F5 ile kaydet ve aynı kampı yeniden yükle. F10 ile 26. sahneye dön. Oyuncu başına en fazla 32 rota alanı, yalnızlık, ateş kullanımı, kesme ve püskürtme eğilimleri saklanır. Oyuncunun eski kaydı varsa profil ilk gözlemle oluşur. Konuşmalar, mikrofon verisi ve geçici kopyalar kayda girmez.
+
+25   Üs
+Sahnede hızlandırılmış görsel prova yapılır. Hayatta kalma modunda 5. günden itibaren geceleri, 2–3 günlük gözlemi tamamlamış bir hedef varsa Taklitçi kendi yapım bütçesini biriktirir. Oyuncu envanterini kullanmaz. Kampın dışında uygun zemin arar. Temel, iki duvar, pencere, kapı ve çatı yapar. Yakınına gidersen inşaata ara verir. Bir kayıt dünyasında en fazla bir üs kurar. Aktif takip ve filtre sonu inşaatı engeller.
+
+Sesli yapay zekâ kurulumu
+-------------------------
+Windows x64, Python 3.11 veya 3.12 ve py başlatıcısı gerekir. Koz6AI klasöründe Kur.cmd dosyasını çalıştır. Python ortamı ve model dosyaları %LOCALAPPDATA%\Koz6AI altında tutulur. Linux üzerinde aynı klasörde python3.12 kur.py çalıştırılabilir. İlk indirme birkaç GB tutar. Kurulum esnasında internet gerekir. Oyun sırasında konuşma modelleri yerel bilgisayarda çalışır. API anahtarı gerekmez.
+
+1   Yazılı veya basılı tutarak sesli soru, yazılı Türkçe yanıt.
+2   Ek olarak kendi sesinden yeni yanıtlar üretme. XTTS-v2 ve çıktıları yalnızca ticari olmayan kullanım içindir. Lisansı okuyup kabul ediyorsan bu seçeneği kullan. Ticari oyun dağıtımında 2. seçeneği kullanma.
+https://huggingface.co/coqui/XTTS-v2/blob/main/LICENSE.txt
+
+CUDA 12.6 destekli NVIDIA sürücüsü kullanıyorsan kurulumda GPU yaz. CPU için Enter'a bas. Kurulum tamamlandıktan sonra F1 ekranını yeniden aç. İlk yükleme ve cevap süresi donanıma bağlıdır. Karşılaşmadan önce, yakında Taklitçi yokken F1 ile modelleri belleğe alabilirsin. Tekrar F1 ile kapatabilirsin. Sesin metne çevrilmesi, metin yanıtı ve ses sentezi sırayla gerçekleşir. GPU modunda ses üretilen parçalar geldikçe çalınır. CPU modunda kopukluğu önlemek için yanıt tamamlanınca çalınır. Sürekli canlı ses dönüştürme yapılmaz.
+
+Model hazır olduğunda "Basılı tut · Konuş" ile mikrofonu kullan. Kendi sesinle cevap için 2. seçeneğin kurulu olması gerekir. F1 panelindeki ayrı onay kutusunu işaretle, "Sesimi örnekle" düğmesini 4–7 saniye basılı tutarak sessiz bir ortamda kendi sesinle konuş. Ardından soru gönder. Örnek yalnızca o panel açıkken geçerlidir. Onayı kaldırmak örneği ve konuşma belleğini siler. Örneği ve yanıtları diğer oyuncular duymaz. F6 yakın sohbet ve F9 eski oda taklidi ayrı sistemlerdir.
+
+Modeller açılmazsa komut penceresindeki hatayı kontrol et, CPU ile yeniden kurmayı dene. Windows mikrofon erişim iznini ve oyunun ses düzeyini denetle. Kurulumu kaldırmak için oyunu kapatıp yalnızca bu paket için oluşturulan Koz6AI çalışma dizinini silebilirsin.
+
+Modeller
+https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct
+https://huggingface.co/Systran/faster-whisper-base
+https://huggingface.co/coqui/XTTS-v2
